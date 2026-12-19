@@ -1,11 +1,67 @@
 # Port 2 Wi-Fi prototype
 
-The first test sends a random number from homebox to the Super Nt and checks the
-FPGA's response on homebox. It also shows both controllers on the TV. It has no
-game, ROM loader or save writes. Leave the v8 game core on the card until the
-bench test passes. No change inside the console.
+There are two independent diagnostics. `d1scan` tests the spare controller
+input using just a resistor and extension. `portlink` tests a Pico Wi-Fi round
+trip on D0 and shows both controllers on the TV. Neither diagnostic runs
+games or writes saves. Neither requires opening the console.
 
-## First purchase and test
+## Test the spare wire first (D1)
+
+**No Pico, console modification or cut cable needed for this test.** If D1
+works, we can leave player 2 on D0 and try the Pico on D1 instead of using
+the 157 switch below. The existing portlink core still reads D0. A D1 result
+would need a new build and a separate electrical check before connecting a Pico.
+
+The [SNES connector](https://snes.nesdev.org/wiki/Controller_connector) calls
+contact 4 D0 and contact 5 D1. They are the two contacts nearest the divider.
+Some diagrams label them Data1 and Data2. Identify them by the four-contact
+and three-contact groups. Looking into the other end mirrors the drawing.
+
+```
+square end       1     2      3     4    |   5     6     7     rounded end
+               power clock  latch  D0   |  D1    I/O   ground
+```
+
+1. Disconnect **both** ends. Check continuity end to end on contacts 3, 4
+   and 5 and check they are isolated from each other and the other contacts.
+   If 5 is missing or open, try another extension with all seven contacts
+   wired. A failed cable check tells us nothing about the console.
+2. Build with `make out/q-d1scan.cor`. On the mounted card, record the current
+   slot with `tools/sdcore list`. Copy the result to an unused slot such as
+   `TESTCORES/22-q-d1scan.cor` and run `tools/sdcore use 22`. Sync and unmount.
+   This is a separate diagnostic core. Leave the v8 file in slot 20 intact.
+3. Keep a controller in port 1 and only the extension in port 2. In each run
+   select Tools → Play SPC Files, wait for the poll counter to advance for
+   a second, then photograph the whole table. Use the same setup for each
+   run except for the resistor. **Switch off and disconnect the extension
+   before every change.** Never probe the live console socket.
+4. Start with the remote end of the extension empty. Record any MATCH already
+   present. Next fit **one 1 kΩ resistor** between contacts 3 and 4 at the
+   remote end. Use insulated contacts that fit without force. Check with the
+   meter at the console end while unplugged for about 1 kΩ between the intended
+   pair and no shorts to any other pin. No bare jumper, external supply, pad
+   or other device on the test cable. Skip the test if the leads cannot be
+   secured and insulated. Run again. **D6 should now show MATCH**. If it
+   doesn't, stop and check the setup.
+5. Move the resistor to **3 and 5** and repeat the unplugged meter checks.
+   A new steady MATCH on a pin other than D6, with D6 back to baseline, is a
+   D1 candidate. Remove the resistor and repeat the baseline to check it
+   disappears. Report all matches and their A/B codes. If none appears, check
+   the cable again. An unobserved pin, gating, pull resistors or signal levels
+   could prevent detection even with a physical connection.
+6. Power off, remove the test cable and restore the recorded game core on the
+   card (`tools/sdcore use 20` if it was 20). Sync and unmount.
+
+The scanner in `quartus/d1scan` reuses the normal stock-style pad poll. The
+resistor returns the console's own LATCH pulse on one data input and limits
+current. All 29 candidates from the [D0 scan](controllers.md#port-2-snes_load-v3-scan-23-oct-2026)
+stay inputs with weak pull-ups. For each, the scanner compares samples 5 µs
+after each latch edge and checks all 32 data samples stay at the second level.
+Eight consecutive polls of the same polarity light MATCH. A follows P14, B
+inverts it. C/D mark standard controller signatures (normal/inverted) and do
+not count as loopbacks. `make sim-d1scan` exercises these cases.
+
+## Pico purchase and bench test
 
 - [Raspberry Pi Pico WH](https://core-electronics.com.au/raspberry-pi-pico-wh.html)
   (RP2040, Wi-Fi, factory-fitted headers), Micro-USB **data** cable, three
@@ -56,7 +112,7 @@ Use continuity mode on the **loose, unpowered** extension. Check pins 1, 2, 3,
 runs from pin 1 at the square end to pin 4 at the divider. Pin 7 is at the
 rounded end. The plug and socket look mirrored. See the
 [SNES connector diagram](https://wiki.superfamicom.org/schematics-ports-and-pinouts#controller-ports).
-Pins 5 and 6 can be absent. Ignore wire colours.
+For the D0 switch design only, pins 5 and 6 can be absent. Ignore wire colours.
 
 Check the supply on the unmodified extension. With power off, attach insulated
 test leads to contacts 7 (black COM) and 1 (red V) at the controller end.
@@ -69,9 +125,9 @@ settings are internal to the Super Nt and do not tell us the cable voltage.
 ## Adapter parts
 
 - One extension with a controller socket. Keep the other cables intact.
-- One [CD74HC4050E](https://au.mouser.com/en/ProductDetail/Texas-Instruments/CD74HC4050E?qs=5nGYs9Do7G1%2FqGXuT%252BJdCg%3D%3D)
+- One [CD74HC4050E](https://www.digikey.com.au/en/products/detail/texas-instruments/CD74HC4050E/376792)
   to translate clock and latch to 3.3 V, and one
-  [SN74AHCT157N](https://au.mouser.com/en/ProductDetail/Texas-Instruments/SN74AHCT157N?qs=sbcp%2F4gpy09X98jzrIWDqw%3D%3D)
+  [SN74AHCT157N](https://www.digikey.com.au/en/products/detail/texas-instruments/SN74AHCT157N/1567089)
   to switch between player 2 and the Pico. Use the 16-pin DIP versions.
   The AHCT part accepts the Pico's 3.3 V high at a 5 V supply. Check the
   [4050](https://www.ti.com/lit/ds/symlink/cd74hc4050.pdf) and

@@ -623,3 +623,17 @@ sim-portlink: build/portlink/screen.hex build/hwtest/font.hex
 	iverilog -g2012 -s tb -o build/sim/portlink.vvp quartus/portlink/sim/tb.sv \
 	  quartus/portlink/portlink_top.sv quartus/common/pad_poll.sv quartus/common/textmode.sv quartus/hwtest/sim/models.v
 	cd build/sim && vvp -n portlink.vvp
+
+# Controller port 2 spare input scan (notes/portlink.md).
+quartus/d1scan/d1scan.rbf: build/d1scan/screen.hex build/hwtest/font.hex
+build/d1scan/screen.hex: quartus/d1scan/screen.txt tools/mkscreen.py
+	mkdir -p build/d1scan
+	python3 -I tools/mkscreen.py $< $@
+
+.PHONY: sim-d1scan
+sim-d1scan: build/d1scan/screen.hex
+	python3 -I quartus/d1scan/sim/check_screen.py
+	mkdir -p build/sim
+	iverilog -g2012 -s tb -o build/sim/d1scan.vvp quartus/d1scan/sim/tb.sv \
+	  quartus/d1scan/d1scan_top.sv quartus/common/pad_poll.sv
+	vvp -n build/sim/d1scan.vvp

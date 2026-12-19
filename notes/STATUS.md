@@ -83,8 +83,9 @@ Card" loader, BIOS files are on the card in `/BIOS`).
    results"). A Super Mario RPG save went the whole way: dump, photos, `savedump.py`, the card
    file, loaded back, and the game continued from it. The [port 2 Wi-Fi prototype](portlink.md)
    (20 Dec) uses a Pico WH and switches D0 between a pad and the bridge with LATCH.
-   No D1 search needed. Standalone loopback core built and simulated, awaiting bench and
-   console tests. Automatic saving and restoring is the first planned application.
+   The optional [D1 test](portlink.md#test-the-spare-wire-first-d1) checks whether we
+   can omit the switch. Standalone cores built and simulated, awaiting hardware tests.
+   Automatic saving and restoring is the first planned application.
 
 ## Console test workflow (keep runs few: each costs Denley a card swap and menu navigation)
 
