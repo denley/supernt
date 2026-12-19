@@ -25,3 +25,4 @@ quartus/*/*.smsg
 quartus/*/build.log
 quartus/*/c5_pin_model_dump.txt
 quartus/*/*.qws
+/tools/portlink/config.py

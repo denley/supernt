@@ -610,3 +610,16 @@ clean:
   sim-sdram-rom8 sim-snes-load sim-snes-load-gradius sim-snes-load-kirby
 # (sim-snes-load-kdl3 / -smrpg come from the pattern rule; phony targets skip implicit rules)
 .SECONDARY:
+
+# Standalone Wi-Fi bridge test, independent of the game core.
+quartus/portlink/portlink.rbf: build/portlink/screen.hex build/hwtest/font.hex
+build/portlink/screen.hex: quartus/portlink/screen.txt tools/mkscreen.py
+	mkdir -p build/portlink
+	python3 -I tools/mkscreen.py $< $@
+
+.PHONY: sim-portlink
+sim-portlink: build/portlink/screen.hex build/hwtest/font.hex
+	mkdir -p build/sim
+	iverilog -g2012 -s tb -o build/sim/portlink.vvp quartus/portlink/sim/tb.sv \
+	  quartus/portlink/portlink_top.sv quartus/common/pad_poll.sv quartus/common/textmode.sv quartus/hwtest/sim/models.v
+	cd build/sim && vvp -n portlink.vvp

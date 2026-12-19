@@ -1,0 +1,20 @@
+
+    [y]SUPER NT    /    PORT 2 LINK TEST                                  v1
+
+    [c]CONTROLLERS
+    Polls           {0.8}
+    Player 1        {1.8}    [g]{?0:standard pad}
+    Player 2        {2.8}    [g]{?1:standard pad}
+
+    Press A on each pad. Its low four digits should change to 0100.
+
+    [c]WIRELESS BRIDGE
+    Last input      {3.8}    [g]{?2:valid challenge}
+    Valid count     {4.8}
+    Next reply      {5.8}
+
+    With the Pico connected, run the ping test on homebox.
+    Check that the valid count increases and both pads still respond.
+    Only homebox can confirm the full round trip.
+
+    [y]Test only. Power off before changing cables.

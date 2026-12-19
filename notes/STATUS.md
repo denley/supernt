@@ -81,9 +81,10 @@ Card" loader, BIOS files are on the card in `/BIOS`).
    **Works on the console (19 Nov):** the save from the file loads, and phone photos of the
    dump (on the projector) decode completely (`notes/hardware-tests.md`, "snes_load v8
    results"). A Super Mario RPG save went the whole way: dump, photos, `savedump.py`, the card
-   file, loaded back, and the game continued from it. Later, a
-   save module on controller port 2's D1 line (a Raspberry Pi: automatic, no photos) was
-   discussed with Denley 25 Oct; it needs D1's FPGA pin found first.
+   file, loaded back, and the game continued from it. The [port 2 Wi-Fi prototype](portlink.md)
+   (20 Dec) uses a Pico WH and switches D0 between a pad and the bridge with LATCH.
+   No D1 search needed. Standalone loopback core built and simulated, awaiting bench and
+   console tests. Automatic saving and restoring is the first planned application.
 
 ## Console test workflow (keep runs few: each costs Denley a card swap and menu navigation)
 
