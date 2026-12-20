@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="en-AU">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Super Nt · Port 2 wireless bridge | Parts, wiring and checks</title>
+<style>
+* {box-sizing:border-box}
+body {margin:0;background:#e8edf0;color:#172f40;font:10.8pt/1.37 Arial,sans-serif}
+section {width:210mm;min-height:296mm;margin:18px auto;background:white;padding:12mm 14mm;break-after:page}
+section:last-child {break-after:auto}
+header {display:flex;justify-content:space-between;letter-spacing:1.55px;font-size:9.4pt;font-weight:bold;color:#00685f;border-bottom:2px solid #00685f;padding-bottom:7px;text-transform:uppercase}
+h1 {font-size:24pt;letter-spacing:-.7px;margin:12px 0 4px;line-height:1.2}
+h2 {font-size:14.4pt;line-height:1.2;margin:15px 0 6px;letter-spacing:-.2px}
+p {margin:5px 0 8px}
+small,.fine {font-size:9.65pt;color:#41576a}
+a {color:#005f67;text-decoration:underline;text-underline-offset:2px}
+table {border-collapse:collapse;width:100%;font-size:10.1pt;line-height:1.3;margin:9px 0}
+td, th {padding:5px 7px;text-align:left;border-bottom:1px solid #cedadf;vertical-align:top}
+th {background:#173549;color:white}
+tr:nth-child(odd) td {background:#f3f7f8}
+td:first-child {font-weight:600;white-space:nowrap}
+.shop td:last-child,.shop th:last-child {text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.shop td {padding:5px 6px}
+.shop tfoot td {font-weight:bold;background:#def2f1}
+.tip,.stop {padding:9px 12px;background:#e3f5f2;border-left:4px solid #00796e;margin:10px 0}
+.stop {background:#fff0e2;border-color:#b64e10}
+code,pre {font:9.7pt/1.38 "DejaVu Sans Mono",monospace}
+pre {background:#eef3f6;padding:9px 12px;margin:7px 0}
+ol,ul {margin:6px 0;padding-left:21px}
+li {margin:4px 0}
+figure {margin:9px 0}
+figcaption {margin-top:5px}
+@page {size:A4;margin:0}
+@media print {
+  body {background:white;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+  section {margin:0;font-size:10.4pt;line-height:1.32}
+  .shop td {padding:4px 6px}
+  section + section {font-size:10.25pt;line-height:1.32}
+  section + section td, section + section th {padding:4px 6px}
+  section + section h2 {margin-top:11px}
+  figure svg {max-width:95%;margin:auto}
+  section + section .stop {margin-bottom:0}
+}
+@media screen and (max-width:795px) {
+  section {width:100%;padding:4%}
+  table {font-size:clamp(11px,2vw,13.5px)}
+  td,th {padding:4px}
+  td:first-child {white-space:normal}
+  header {font-size:8pt}
+  pre {white-space:pre-wrap}
+}
+</style>
+<body>
+<section>
+<header><span>Super Nt &nbsp; / &nbsp; Port 2 Wi-Fi &nbsp; · &nbsp; v2</span><span>01 &nbsp; / &nbsp; Parts</span></header>
+<h1>Keep both controllers connected</h1>
+<p>Player 2 keeps the normal data wire (D0). The bridge listens to CLOCK and LATCH and replies on the spare wire (D1). This prototype tests the link before any save data is involved.</p>
+<h2>Australian shopping list</h2>
+<table class="shop"><thead><tr><th>Qty</th><th>Order link</th><th>Use</th><th>A$ line</th></tr></thead>
+<tbody>
+<tr><td>1</td><td><a href="https://core-electronics.com.au/raspberry-pi-pico-2-wh-with-headers.html">Pico 2 WH · CE10155</a></td><td>Wi-Fi, factory headers</td><td>14.30</td></tr>
+<tr><td>1</td><td><a href="https://core-electronics.com.au/usb-cable-type-a-to-micro-b-1m.html">USB-A to Micro-B · 1 m</a></td><td>Data cable for setup</td><td>1.98</td></tr>
+<tr><td>1</td><td><a href="https://core-electronics.com.au/solderless-breadboard-830-tie-point-zy-102.html">830-point breadboard</a></td><td>CE00304 or equivalent, check lead time</td><td>3.95</td></tr>
+<tr><td>1</td><td><a href="https://core-electronics.com.au/solderless-breadboard-jumper-cable-wires-75-pieces.html">Male–male jumpers · 75</a></td><td>Bench links and signals</td><td>3.95</td></tr>
+<tr><td>1</td><td><a href="https://core-electronics.com.au/male-to-female-dupont-line-40-pin-10cm-24awg.html">Male–female jumpers · 40</a></td><td>Connect the isolator headers</td><td>3.20</td></tr>
+<tr><td>1</td><td><a href="https://core-electronics.com.au/jumper-wire-kit-for-solderless-breadboard-140-pcs.html">Solid jumper kit · 140</a></td><td>22 AWG tails into lever connectors</td><td>7.95</td></tr>
+<tr><td>5</td><td><a href="https://core-electronics.com.au/100nf-ceramic-disc-capacitor.html">100 nF ceramic capacitor</a></td><td>U3 plus four spares for U1 and U2</td><td>2.00</td></tr>
+<tr><td>3</td><td><a href="https://core-electronics.com.au/resistor-10k-ohm-025-watt-pth.html">10 kΩ resistor</a></td><td>Two fitted, one for bench testing</td><td>0.30</td></tr>
+<tr><td>1</td><td><a href="https://core-electronics.com.au/aa-3-battery-box-with-switch.html">Switched 3 × AA holder</a></td><td>Bench only, add three alkaline cells</td><td>1.80</td></tr>
+<tr><td>2</td><td><a href="https://temperosystems.com.au/products/adum1201-mini-magnetic-digital-isolator-module-2-channel-3-3v-5v-logic-isolation/">ADuM1201 mini · TS-P1708</a></td><td>U1 and U2, one channel each way</td><td>9.90</td></tr>
+<tr><td>1</td><td><a href="https://www.jaycar.com.au/74hc125-quad-bus-line-driver-ic/p/ZC4842">74HC125 · ZC4842</a></td><td>U3, get the 14-pin through-hole IC</td><td>1.95</td></tr>
+<tr><td>1</td><td><a href="https://www.jaycar.com.au/1k-ohm-0-5-watt-metal-film-resistors-pack-of-8/p/RR0572">1 kΩ · RR0572 · pack of 8</a></td><td>Fit one in series with D1</td><td>0.85</td></tr>
+<tr><td>10</td><td><a href="https://au.element14.com/wago/222-413/terminal-block-pluggable-3pos/dp/8365830">WAGO 222-413 · 8365830</a></td><td>Six three-way blocks plus four spares</td><td>10.23</td></tr>
+</tbody><tfoot><tr><td colspan="3">Estimated parts total · December 2026</td><td>62.36</td></tr></tfoot></table>
+<p class="fine">Core Electronics through the battery holder, then Tempero Systems, Jaycar and element14. Allow extra for delivery, the SNES lead, AA cells, tools and a standalone USB power bank. Prices and stock can change.</p>
+<div class="tip"><b>Before ordering the isolators</b> &nbsp; Ask Tempero to confirm fitted 2.54 mm headers, a bypass capacitor on each side and an ADuM1201 with one input and one output per side. Request B or C grade if available. ADuM1200 has the wrong directions.</div>
+<h2>Get the console plug right first</h2>
+<p>Only the short lead into the console needs D1. Keep the existing extension intact until you have that lead. A listing like the <a href="https://www.gamesmen.com.au/retro-bit-snes-extension-cable">Retro-Bit extension</a> doesn’t establish that contact 5 is wired. Ask the seller for this check before buying.</p>
+<div class="tip">“Could you check with a meter that contacts 1, 2, 3, 4, <b>5</b> and 7 each connect straight through independently? Contact 5 is the first hole beside the divider on the three-contact side.”</div>
+<p>With a confirmed extension, use both halves. Otherwise ask a repair shop such as <a href="https://goodegaming.com.au/">Goode Gaming in Adelaide</a> for a 20 cm SNES console plug lead with six labelled 24–26 AWG tails, or a tested <a href="https://www.ebay.com.au/sch/i.html?_nkw=SNES+Hudson+multitap+parts">Hudson Super Multitap donor lead</a>. Custom work is unconfirmed. Keep the existing extension’s socket for player 2. See page 3 before cutting.</p>
+<p class="fine">Reuse your meter, cutters, insulation and cable ties. A <a href="https://core-electronics.com.au/wire-stripper-20-30-awg-solid-22-32-awg-stranded.html">fine wire stripper</a> is useful. With fitted headers and compatible wire sizes you can build this without soldering. Have a shop fit any missing headers or wire tails.</p>
+</section>
+<section>
+<header><span>Super Nt &nbsp; / &nbsp; Port 2 Wi-Fi &nbsp; · &nbsp; v2</span><span>02 &nbsp; / &nbsp; Wiring</span></header>
+<h1>Two separate power supplies</h1>
+<p>Use one breadboard rail pair for the console and another for the Pico. Label them. Keep both grounds separate. Arrows inside U1 and U2 show signals passing through each chip. Never jumper across the dashed line.</p>
+<figure>
+<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Port two wiring. CLOCK and LATCH pass from the console through two isolators. D1 returns through U1 and a low-only buffer. Controller pins 1, 2, 3, 4 and 7 pass straight through." viewBox="0 0 920 577" style="display:block;width:100%;font-family:Arial,sans-serif">
+<defs>
+ <marker id="rt" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto"><path d="M0 0L6 3 0 6Z" fill="#00685f"/></marker>
+ <marker id="lt" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto"><path d="M0 0L6 3 0 6Z" fill="#933807"/></marker>
+</defs>
+<rect width="920" height="577" rx="14" fill="#f6f8f9"/>
+<g fill="#162d40" font-weight="700" font-size="20">
+<rect x="16" y="16" width="888" height="95" rx="10" fill="#e1e9ef"/>
+<text x="35" y="48">Super Nt · port 2</text><text x="885" y="48" text-anchor="end">Player 2 socket</text>
+<path d="M227 42H693m-11 -7 11 7 -11 7M238 35l-11 7 11 7" fill="none" stroke="#34495e" stroke-width="3"/>
+<text x="460" y="83" font-size="19" text-anchor="middle">1 supply  ·  2 clock  ·  3 latch  ·  4 pad data  ·  7 ground</text>
+<path d="M15 137H466V551H15Z" fill="#fff0e2"/><path d="M494 137H905V551H494Z" fill="#def2f1"/>
+<path d="M480 129V560" stroke="#627d88" stroke-dasharray="6 5" stroke-width="2"/>
+<text x="33" y="168">Console side · 4.98 V</text><text x="886" y="168" text-anchor="end">Pico 2 WH · 3.3 V</text>
+<g font-size="17" font-weight="400">
+<text x="33" y="195">Pin 1 → VDD1   /   7 → GND1</text><text x="886" y="195" text-anchor="end">36 → VDD2   /   3 → GND2</text>
+</g>
+<g fill="white" stroke="#7a93a0" stroke-width="1.6"><rect x="342" y="219" rx="9" width="276" height="142"/><rect x="342" y="385" rx="9" width="276" height="101"/></g>
+<g text-anchor="middle" font-size="17"><text x="480" y="245">U1  ·  ADuM1201</text><text x="480" y="411">U2  ·  ADuM1201</text></g>
+<g fill="none" stroke-width="3.3" stroke="#00685f" marker-end="url(#rt)">
+<path d="M170 276H334"/><path d="M419 276H541"/><path d="M623 276H710"/>
+<path d="M170 440H334"/><path d="M419 440H541"/><path d="M623 440H710"/>
+</g>
+<g fill="none" stroke-width="3.3" stroke="#933807" marker-end="url(#lt)">
+<path d="M710 328H625"/><path d="M541 328H419"/><path d="M335 328H284"/><path d="M143 328H112"/>
+</g>
+<g font-size="19" fill="#005b54">
+<text x="33" y="282">2 · CLOCK</text><text x="33" y="446">3 · LATCH</text>
+<text x="723" y="282">GP2 · pin 4</text><text x="723" y="446">GP3 · pin 5</text>
+</g>
+<g font-size="17" text-anchor="middle">
+<text x="381" y="282">3 IN</text><text x="579" y="282">6 OUT</text>
+<text x="381" y="334">2 OUT</text><text x="579" y="334">7 IN</text>
+<text x="381" y="446">3 IN</text><text x="579" y="446">6 OUT</text>
+</g>
+<g fill="#903706">
+<text x="723" y="334" font-size="19">GP4 · pin 6</text>
+<text x="33" y="334" font-size="19">5 · D1</text>
+<rect x="146" y="304" width="135" height="48" rx="7" fill="#fff" stroke="#b66c49" stroke-width="1.5"/>
+<text x="213" y="325" text-anchor="middle" font-size="16">1 kΩ  ←  U3</text>
+<text x="213" y="343" text-anchor="middle" font-size="14" font-weight="400">sink or release</text>
+</g>
+<g font-size="16" fill="#34495e" text-anchor="middle" font-weight="400">
+<text x="480" y="472">2 open  ·  7 to GND2</text>
+<text x="239" y="527">U3 = 74HC125 on console supply</text>
+<text x="697" y="527">USB power bank on Pico only</text>
+</g>
+</g></svg>
+<figcaption class="fine">Front view of the console &nbsp; <b>square &nbsp; 1 &nbsp; 2 &nbsp; 3 &nbsp; 4 &nbsp; │ &nbsp; 5 &nbsp; 6 &nbsp; 7 &nbsp; round</b>. Count by shape on the mating plug.</figcaption>
+</figure>
+<h2>Wire by chip pin number</h2>
+<p class="fine">U1.3 means U1 pin 3. Verify the <a href="https://www.analog.com/media/en/technical-documentation/data-sheets/ADuM1200_1201.pdf#page=25">ADuM1201</a> chip pins against the module labels with an unpowered continuity test. Header order can vary. For the <a href="https://www.ti.com/lit/ds/symlink/sn74hc125.pdf">74HC125</a>, notch up, count down the left from 1 to 7 and up the right from 8 to 14. <a href="https://pip-assets.raspberrypi.com/categories/1088-raspberry-pi-pico-2-w/documents/RP-008305-DS-1-pico-2-w-pinout.pdf">Pico pinout</a></p>
+<table>
+<tr><th>Connection</th><th>Join the listed points on each wire</th></tr>
+<tr><td>Console +</td><td>Port 2 contact 1 to U1 and U2 pin 1, U3 pins 14, 4, 10, 13.</td></tr>
+<tr><td>Console ground</td><td>Contact 7 to U1 and U2 pin 4, U3 pins 7, 2, 5, 9, 12.</td></tr>
+<tr><td>Pico supply</td><td>Physical 36 (3V3 OUT) to U1.8 and U2.8. Physical 3 (GND) to U1.5, U2.5 and U2.7.</td></tr>
+<tr><td>CLOCK · LATCH</td><td>Contact 2 to U1.3, U1.6 to GP2. Contact 3 to U2.3, U2.6 to GP3. Leave U2.2 open.</td></tr>
+<tr><td>Return · Pico</td><td>GP4 to U1.7. Add 10 kΩ from this junction to Pico 3V3 OUT.</td></tr>
+<tr><td>Return · console</td><td>U1.2 to U3 pin 1 (active-low enable). Add 10 kΩ from this junction to console +.</td></tr>
+<tr><td>D1 · contact 5</td><td>U3 pin 3 through <b>1 kΩ</b> to console contact 5 only. Leave U3 pins 6, 8, 11 open.</td></tr>
+<tr><td>Bypass</td><td>100 nF close to U3 across 14 and 7. Each isolator needs local 10–100 nF across 1–4 and 8–5. Use fitted capacitors or fit them right at the IC.</td></tr>
+</table>
+<div class="stop"><b>Never connect Pico GPIO directly to the port.</b> U3 pulls D1 low when GP4 is low and releases it when GP4 is high. This relies on the console’s idle high. Keep the temporary bench pull-up off the real port.</div>
+</section>
+<section>
+<header><span>Super Nt &nbsp; / &nbsp; Port 2 Wi-Fi &nbsp; · &nbsp; v2</span><span>03 &nbsp; / &nbsp; Assembly</span></header>
+<h1>Build and test away from the console</h1>
+<p>Switch off and unplug both sides before changing wires. Use continuity or resistance mode only with all supplies removed. Use DC volts for powered checks. Keep the red probe in the V/Ω socket.</p>
+<h2>1 &nbsp; Make a short, removable adapter</h2>
+<p>Meter the loose cables first. For a verified full extension, cut about 20 cm from the console plug. For a donor cable, use only the loose lead detached from the multitap electronics. Trace and label every wire from its <a href="https://wiki.superfamicom.org/schematics-ports-and-pinouts#controller-ports">contact</a>. Ignore colours. Individually insulate every unused end.</p>
+<table>
+<tr><th>Console plug</th><th>Player 2 socket</th><th>Third connection to board</th></tr>
+<tr><td>1 &nbsp; Supply</td><td>1</td><td>Console + rail</td></tr>
+<tr><td>2 &nbsp; CLOCK</td><td>2</td><td>U1 pin 3</td></tr>
+<tr><td>3 &nbsp; LATCH</td><td>3</td><td>U2 pin 3</td></tr>
+<tr><td>4 &nbsp; D0</td><td>4</td><td>None. Pad data goes straight to D6.</td></tr>
+<tr><td>5 &nbsp; D1</td><td>Leave disconnected</td><td>1 kΩ to U3 pin 3. Console input H10.</td></tr>
+<tr><td>6 &nbsp; Unused</td><td>Leave disconnected</td><td>None. Insulate both ends separately.</td></tr>
+<tr><td>7 &nbsp; Ground</td><td>7</td><td>Console ground rail</td></tr>
+</table>
+<p><b>One WAGO block per used row.</b> Its three holes are connected together. Use one conductor per hole, strip to the gauge on the block and tug-test. Use 22 AWG solid tails to the board. If a cable wire is below 0.08 mm² or slips, have a shop solder and heat-shrink a suitable tail onto it. Secure both cable jackets to the base so pulling the pad cannot move the wiring.</p>
+<p class="fine">A <a href="https://www.reddit.com/r/snes/comments/1ir5va1">Hudson cable repair</a> documents seven wires. A <a href="https://github.com/RigleGit/snes-specs/blob/main/snescontrollers.md">working multitap</a> controls D1 during LATCH. Only consider a <a href="https://amaiorano.io/2023/11/06/blueretro-aio.html">donor contact</a> if the shell opens cleanly and can retain an extra insulated wire. Leave the moulded plug alone.</p>
+<h2>2 &nbsp; Prove the electronics separately</h2>
+<ol>
+<li>Run the <a href="https://github.com/denley/supernt/blob/main/notes/portlink.md#pico-purchase-and-bench-test">Pico-only loopback</a> with the <a href="https://micropython.org/download/RPI_PICO2_W/">Pico 2 W UF2</a>. Aim for 20/20 replies. Unplug USB and remove all three test links. Assemble page 2 with the SNES cables disconnected.</li>
+<li>Check for supply shorts and any continuity across the isolation barrier. Check breadboard rail breaks. Tie CLOCK to console-side ground and LATCH to console-side +. Add a temporary 10 kΩ from the free D1 end of the 1 kΩ resistor to console-side +.</li>
+<li>With the holder empty, remove its JST plug and strip the leads. Use spare WAGOs and solid tails. Connect its verified + and − to the console-side rails. Fit three AA cells. Power the Pico by USB with the bridge stopped. Switch on the holder. At the MicroPython prompt run the first two lines, then test the third.</li>
+</ol>
+<pre>from machine import Pin
+d = Pin(4, Pin.OUT, value=1)    # D1 near battery voltage
+d.value(0)                      # D1 about 0.4 V with a 4.5 V pack</pre>
+<p>Measure D1 against console-side ground. Run <code>d.value(1)</code> and check it rises again. Read <code>Pin(2, Pin.IN).value()</code> and <code>Pin(3, Pin.IN).value()</code>. Expect 0 and 1. Power off, swap the input ties, power up and repeat. Expect 1 and 0. With USB disconnected, power up on AA cells alone. D1 should also read high. Stop if any result differs.</p>
+<div class="stop"><b>Before connecting the Super Nt</b> &nbsp; Remove the batteries, holder, test ties and temporary pull-up. Check 1, 2, 3, 4 and 7 straight through with no shorts, then recheck isolation. Test the passive harness with two pads first. Follow the <a href="https://github.com/denley/supernt/blob/main/notes/portlink.md#console-test">console test</a> using a standalone power bank for the Pico. D1 rise time and available port current remain unverified.</div>
+</section>
+</body>
+</html>

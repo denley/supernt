@@ -5,6 +5,11 @@ Pico Wi-Fi round trip on D1 and shows both controllers on the TV. The optional
 `portmeter` diagnostic holds the outputs steady for a DC meter. These tests
 run without opening the console and do not run games or write saves.
 
+**[Printable shopping list, wiring diagram and bench checks](portlink-build.html).**
+Open the local HTML file in a browser and print at A4 with browser headers
+and footers off. The guide is self-contained. The pin mapping is confirmed
+on the console. The isolated adapter is a proposed build awaiting bench tests.
+
 ## Test the spare wire first (D1)
 
 **Console result, 20 Dec 2026.** Port 2 contact 5 returned LATCH on FPGA
@@ -77,12 +82,13 @@ not count as loopbacks. `make sim-d1scan` exercises these cases.
 
 ## Pico purchase and bench test
 
-- [Raspberry Pi Pico WH](https://core-electronics.com.au/raspberry-pi-pico-wh.html)
-  (RP2040, Wi-Fi, factory-fitted headers), Micro-USB **data** cable, three
+- [Pico 2 WH](https://core-electronics.com.au/raspberry-pi-pico-2-wh-with-headers.html)
+  (RP2350, Wi-Fi, factory-fitted headers) or an existing Pico WH (RP2040).
+  Use a Micro-USB **data** cable and three
   female-to-female jumpers. Alternatively use a full-size solderless breadboard
   with male-to-male jumpers. No microSD or Linux installation needed.
-- The [Pico W/WH](https://www.raspberrypi.com/documentation/microcontrollers/pico-series.html)
-  has programmable I/O (PIO) to sample microsecond pulses independently of Wi-Fi.
+- Both [wireless Pico models](https://www.raspberrypi.com/documentation/microcontrollers/pico-series.html)
+  have programmable I/O (PIO) to sample microsecond pulses independently of Wi-Fi.
   Using a Linux Pi here would require a different interface or timing engine.
 
 **Pico only.** Leave the console and adapter disconnected.
@@ -95,9 +101,11 @@ you, physical pins count down the left edge starting at 1.
 | GP7 to GP2 | 10 to 4 | Clock |
 | GP4 to GP8 | 6 to 11 | Return data |
 
-1. Hold BOOTSEL while plugging USB into a computer. Copy the stable
-   [MicroPython Pico W UF2](https://micropython.org/download/RPI_PICO_W/) onto
-   RPI-RP2. It reboots. Install
+1. Hold BOOTSEL while plugging USB into a computer. Copy the matching stable
+   MicroPython UF2 onto the USB drive that appears. Use
+   [Pico 2 W](https://micropython.org/download/RPI_PICO2_W/) for the 2 WH or
+   [Pico W](https://micropython.org/download/RPI_PICO_W/) for the original WH.
+   It reboots. Install
    [mpremote](https://docs.micropython.org/en/latest/reference/mpremote.html)
    on the connected computer.
 2. In `tools/portlink/`, create the gitignored `config.py` locally with three
@@ -124,7 +132,12 @@ you, physical pins count down the left edge starting at 1.
 **Do not connect Pico GPIO directly to the port.** The D1 loopback confirms
 the signal path only. The [v1 adapter](https://github.com/denley/supernt/blob/6f143ff/notes/portlink.md#adapter-parts)
 switched D0 and used the same chip to drive the return signal at the console
-supply level. Removing the switch leaves that electrical question open.
+supply level. The
+[isolated build](portlink-build.html) uses two ADuM1201 modules and a
+74HC125 with its data input tied low. The return signal controls the active-low
+enable. GP4 low pulls D1 down through 1 kΩ. GP4 high releases D1. The return
+relies on the console input rising again before the diagnostic samples it.
+The 1 kΩ limits current and the isolators handle the voltage change.
 
 | Contact | Function in v2 |
 |---|---|
@@ -178,8 +191,10 @@ a DC reading cannot establish its high level.
 For the proposed [ADuM1201](https://www.analog.com/media/en/technical-documentation/data-sheets/ADuM1200_1201.pdf),
 the guaranteed high input requires at least 0.7 × the local supply, about
 3.49 V at 4.98 V. Verify signal levels and power-off behaviour before
-connecting an adapter. The isolator can actively drive D1 high even with
-the Pico side unpowered.
+connecting an adapter. The isolator output can go high even with
+the Pico side unpowered. Connect it to the buffer enable only. This releases
+D1 when the isolator defaults high. Never add the battery test pull-up to
+the console wiring.
 
 ### Optional DC troubleshooting
 
