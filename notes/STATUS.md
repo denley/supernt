@@ -82,10 +82,10 @@ Card" loader, BIOS files are on the card in `/BIOS`).
    dump (on the projector) decode completely (`notes/hardware-tests.md`, "snes_load v8
    results"). A Super Mario RPG save went the whole way: dump, photos, `savedump.py`, the card
    file, loaded back, and the game continued from it. The [port 2 Wi-Fi prototype](portlink.md)
-   (20 Dec) uses a Pico WH and switches D0 between a pad and the bridge with LATCH.
-   The [D1 loopback](portlink.md#test-the-spare-wire-first-d1) on the console showed
-   H10 following LATCH independently of D6. A switch-free prototype would read the
-   bridge on H10. The Pico link still needs electrical checks and a hardware test.
+   uses a Pico WH. The [D1 loopback](portlink.md#test-the-spare-wire-first-d1)
+   confirmed port 2 D1 on H10 (20 Dec). The v2 diagnostic reads the bridge on H10
+   and player 2 on D6 without a switch. The adapter still needs a plug wired for
+   contact 5, electrical checks and a hardware test with both pads and the Pico.
    Automatic saving and restoring is the first planned application.
 
 ## Console test workflow (keep runs few: each costs Denley a card swap and menu navigation)

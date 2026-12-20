@@ -1,5 +1,5 @@
 
-    [y]SUPER NT    /    PORT 2 LINK TEST                                  v1
+    [y]SUPER NT    /    PORT 2 LINK TEST                                  v2
 
     [c]CONTROLLERS
     Polls           {0.8}
@@ -8,7 +8,7 @@
 
     Press A on each pad. Its low four digits should change to 0100.
 
-    [c]WIRELESS BRIDGE
+    [c]WIRELESS BRIDGE    /    D1 (H10)
     Last input      {3.8}    [g]{?2:valid challenge}
     Valid count     {4.8}
     Next reply      {5.8}

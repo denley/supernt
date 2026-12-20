@@ -2,7 +2,7 @@
 
 There are two independent diagnostics. `d1scan` tests the spare controller
 input using just a resistor and extension. `portlink` tests a Pico Wi-Fi round
-trip on D0 and shows both controllers on the TV. Neither diagnostic runs
+trip on D1 and shows both controllers on the TV. Neither diagnostic runs
 games or writes saves. Neither requires opening the console.
 
 ## Test the spare wire first (D1)
@@ -18,14 +18,13 @@ the extension had no continuity on contact 5.
 | LATCH to D0 (3–4) | A MATCH | 1 | None |
 | LATCH to D1 (3–5) | 1 | A MATCH | None |
 
-Both inputs followed LATCH without inversion. Repeat the empty-port run to
-check that H10 returns to 1 and the match disappears. The Quartus pin report
+Both inputs followed LATCH without inversion. With the lead removed, H10
+returned to 1 and all 29 rows were clear of matches. The Quartus pin report
 maps `cand[4]` to H10 (bank 7A) and `cand[6]` to D6 (bank 8A).
 
-This gives us a way to leave player 2 on D0 and try the Pico on D1 without
-the 157 switch. The current `portlink` core still reads the bridge on D0.
-Check the external signal levels and build an H10 version before connecting
-a Pico. The loopback only tested the console's own LATCH signal.
+The v2 `portlink` core leaves player 2 on D0 and samples the Pico on D1.
+The loopback tested the console's own LATCH signal. It does not tell us the
+external voltage levels or whether D1 accepts a 3.3 V high.
 
 The [SNES connector](https://snes.nesdev.org/wiki/Controller_connector) calls
 contact 4 D0 and contact 5 D1. They are the two contacts nearest the divider.
@@ -86,7 +85,7 @@ not count as loopbacks. `make sim-d1scan` exercises these cases.
   has programmable I/O (PIO) to sample microsecond pulses independently of Wi-Fi.
   Using a Linux Pi here would require a different interface or timing engine.
 
-**Pico only.** Leave the console, both chips and the extension disconnected.
+**Pico only.** Leave the console and adapter disconnected.
 Unplug USB before wiring. With the USB connector at the top and components facing
 you, physical pins count down the left edge starting at 1.
 
@@ -120,14 +119,35 @@ you, physical pins count down the left edge starting at 1.
 5. Stop the test with Ctrl-C. Unplug USB and **remove all three jumpers**.
    Never run the bench emulator with the console connected.
 
-## Before cutting the cable
+## D1 adapter plan for v2
+
+**Do not connect Pico GPIO directly to the port.** The D1 loopback confirms
+the signal path only. The [v1 adapter](https://github.com/denley/supernt/blob/6f143ff/notes/portlink.md#adapter-parts)
+switched D0 and used the same chip to drive the return signal at the console
+supply level. Removing the switch leaves that electrical question open.
+
+| Contact | Function in v2 |
+|---|---|
+| 1 and 7 | Pass power and ground to the controller. Share ground with the USB-powered Pico. |
+| 2 and 3 | Pass CLOCK and LATCH to the controller. Translate them to Pico GP2 and GP3. |
+| 4 | Pass player 2 data straight through to D6. |
+| 5 | Reserve the console side for the bridge return from GP4 via a suitable interface to H10. Isolate the controller side. |
+| 6 | Unused by the bridge. |
+
+Use a console plug with a verified contact 5. The existing five-wire extension
+can supply a controller socket, but its console plug cannot carry D1 as wired.
+Keep it intact until the console plug and voltage translation are sorted.
+Use standard wired pads for initial tests. Extra clocks could affect other
+accessories. A multitap would also need D1.
+
+### Supply check
 
 Use continuity mode on the **loose, unpowered** extension. Check pins 1, 2, 3,
 4 and 7 go straight through and no two are shorted. The four-contact group
 runs from pin 1 at the square end to pin 4 at the divider. Pin 7 is at the
 rounded end. The plug and socket look mirrored. See the
 [SNES connector diagram](https://wiki.superfamicom.org/schematics-ports-and-pinouts#controller-ports).
-For the D0 switch design only, pins 5 and 6 can be absent. Ignore wire colours.
+Ignore wire colours. Check contact 5 separately on the proposed console plug.
 
 Check the supply on the unmodified extension. With power off, attach insulated
 test leads to contacts 7 (black COM) and 1 (red V) at the controller end.
@@ -137,82 +157,37 @@ leads. **Stop if the reading is outside +4.5 to +5.5 V** or if the leads cannot
 be secured. The connector voltage is unverified on this console. FPGA bank
 settings are internal to the Super Nt and do not tell us the cable voltage.
 
-## Adapter parts
-
-- One extension with a controller socket. Keep the other cables intact.
-- One [CD74HC4050E](https://www.digikey.com.au/en/products/detail/texas-instruments/CD74HC4050E/376792)
-  to translate clock and latch to 3.3 V, and one
-  [SN74AHCT157N](https://www.digikey.com.au/en/products/detail/texas-instruments/SN74AHCT157N/1567089)
-  to switch between player 2 and the Pico. Use the 16-pin DIP versions.
-  The AHCT part accepts the Pico's 3.3 V high at a 5 V supply. Check the
-  [4050](https://www.ti.com/lit/ds/symlink/cd74hc4050.pdf) and
-  [157](https://www.ti.com/lit/ds/symlink/sn74ahct157.pdf) pin diagrams.
-- Two 100 nF ceramic capacitors, two 10 kΩ resistors, one 330 Ω series resistor,
-  full-size breadboard, solid jumpers and two preassembled five-way screw-terminal
-  to breadboard adapters with clamps rated for the actual fine stranded wire.
-  Use strain relief. Loose strands and tape alone make unreliable contacts.
-  A wire stripper for fine conductors is helpful. Soldering can wait.
-
-## Adapter wiring
-
-Work unpowered. Cut the extension once, leaving usable lengths at both ends.
-Identify each conductor again by continuity to its own connector. Label each
-end. Strip only enough for the terminals. Insulate any unused wires individually.
-Put each IC across the centre gap. Viewed from above with the notch up,
-pin 1 is top left, 8 bottom left, 9 bottom right, 16 top right.
-
-Use separate rails for console +5 V and Pico 3V3(OUT). **Only ground is common.**
-Power the Pico by USB. Keep the console supply away from Pico VBUS, VSYS, 3V3
-and GPIO. Check for split breadboard rails. Put a 100 nF capacitor across each
-chip's supply and ground right beside it.
-
-| Signal | Connect together |
-|---|---|
-| Ground | Both cable ends 7, Pico GND (physical 3), 4050 pin 8, 157 pins 8 and 15 |
-| Console supply | Both ends 1, 157 pin 16 |
-| 3.3 V | Pico 3V3(OUT) physical 36, 4050 pin 1 |
-| CLOCK | Both ends 2, 4050 pin 3 |
-| LATCH | Both ends 3, 4050 pin 5, 157 select pin 1 |
-| Clock to Pico | 4050 pin 2 to GP2 (physical 4) |
-| Latch to Pico | 4050 pin 4 to GP3 (physical 5) |
-| Pad data | Controller socket 4 to 157 pin 2, with 10 kΩ from pin 2 to console supply |
-| Pico data | GP4 (physical 6) to 157 pin 3, with 10 kΩ from pin 3 to ground |
-| Data to Super Nt | 157 pin 4 through 330 Ω to console plug 4 |
-| Unused inputs | Ground 4050 pins 7, 9, 11, 14 and 157 pins 5, 6, 10, 11, 13, 14 |
-| Other pins | Leave unconnected |
-
-The two pin 4 wires **must stay separate**. Check continuity against the table,
-including no shorts between supply rails or to ground. Keep signal leads short.
-Start with ordinary wired pads. Extra clock pulses may affect wireless receivers
-or accessories. Multitaps are outside this test.
-
 ## Console test
 
-1. With the bench jumpers removed and console disconnected, use
-   `mpremote fs cp bridge.py :main.py` then `mpremote reset`. Power off before
-   attaching the adapter. Power the Pico from USB first and switch the console
-   off before removing USB.
-2. `make sim-portlink` checks two simulated pads and valid, corrupt and absent
+1. `make sim-portlink` checks two simulated pads and valid, corrupt and absent
    responses. `make out/q-portlink.cor` runs Quartus and the pin checker.
    With the card mounted, use `tools/sdcore list` to record the current selection
-   (last known 20, v8). Copy `out/q-portlink.cor` to an unused
-   `TESTCORES/21-q-portlink.cor` slot, then `tools/sdcore use 21`.
+   (22 for the scanner, 20 for the v8 game core). Copy `out/q-portlink.cor` to
+   an unused `TESTCORES/21-q-portlink.cor` slot, then `tools/sdcore use 21`.
    Sync and unmount. Keep slot 20 and all .spc files intact.
-3. Tools → Play SPC Files. Check both standard pad indicators. Press A separately
-   on each and look for FFFF0100 on just that row. Repeat the homebox ping.
+2. Start with two standard wired pads plugged directly into the console.
+   Select Tools → Play SPC Files. Check for v2, D1 (H10) and two standard pad
+   indicators. Press A separately on each and look for FFFF0100 on just that
+   row. With the bridge absent the valid count should stay zero.
+3. Only proceed once the D1 adapter and signal levels have been verified. With
+   the bench jumpers removed and console disconnected, use
+   `mpremote fs cp bridge.py :main.py` then `mpremote reset`. Power off before
+   attaching the adapter. Power the Pico from USB first and switch the console
+   off before removing USB. Repeat the pad test and the homebox ping together.
    Record the meter reading, controller types, valid count and ping results.
    If valid count increases but ping fails, inspect the clock path back to GP2.
-   If it stays zero, check LAN connectivity, GP3 and the GP4 to D0 path.
+   If it stays zero, check LAN connectivity, GP3 and the GP4 to D1 path.
    An ordinary meter cannot resolve pulse timing.
-4. Power off and remove the adapter. Restore the previous slot with
-   `tools/sdcore use 20` if it was 20, then sync and unmount.
+4. Power off and remove the adapter. To resume playing games, restore v8
+   with `tools/sdcore use 20`, then sync and unmount.
 
 ## How it works and what comes next
 
 The v8 poller captures both pads with LATCH low during reads. Between polls
-the test raises LATCH for 560 µs, selecting GP4 on port 2 D0 (FPGA D6).
-Both ports see the pulses. The next normal latch reloads the pads. This avoids
-depending on the unmapped D1 line. The test assumes non-inverting cable signals.
+the test raises LATCH for 560 µs. The Pico recognises this long pulse and
+sends data on port 2 D1 (H10). D0 (D6) stays connected to player 2. Both
+ports see the pulses. The next normal latch reloads the pads. The test
+assumes non-inverting cable signals.
 
 After a 48 µs lead-in the FPGA sends 32 bits MSB first in 16 µs slots. CLOCK
 is low for 4 µs for one or 12 µs for zero. Both sides sample at 8 µs. The Pico

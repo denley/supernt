@@ -9,5 +9,5 @@ set video_out [get_ports {ch1[*] ch2[*] ch3[*] s0 s1 s2}]
 set_output_delay -clock pclk_out -max 1.5 $video_out
 set_output_delay -clock pclk_out -min -1.0 $video_out
 # Microsecond controller waveforms, asynchronous inputs.
-set_false_path -from [get_ports {pad_t12 pad_d6}]
+set_false_path -from [get_ports {pad_t12 pad_d6 bridge_h10}]
 set_false_path -to [get_ports {pad_p14 pad_j13 pad_k16}]

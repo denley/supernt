@@ -1,15 +1,16 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Port 2 loopback test. After each stock poll, LATCH selects the Pico instead
-// of the pad on D0. Never use the fast poll interval with this timing.
+// Port 2 bridge test. The long LATCH pulse after each stock poll frames
+// the transfer on D1. D0 stays connected to player 2 throughout.
+// Never use the fast poll interval with this timing.
 module portlink (
-    input wire clk, d6, start,
+    input wire clk, d1, start,
     input wire [31:0] tx,
     output wire busy, clock_high,
     output wire [31:0] rx,
     output wire done
 );
     // 74.25 MHz. Allow 48 us for sync, then 32 x 16 us MSB first.
-    // Low for 4 us = 1, low for 12 us = 0. Read D0 at 8 us.
+    // Low for 4 us = 1, low for 12 us = 0. Read D1 at 8 us.
     localparam integer T = 297; // 4 us
     reg [11:0] tick = 0;
     reg [5:0] left = 0;
@@ -22,7 +23,7 @@ module portlink (
     assign rx = received;
     assign done = left == 1 && tick == 0;
     always @(posedge clk) begin
-        sync <= {sync[0], d6};
+        sync <= {sync[0], d1};
         if (!busy) begin
             if (start) begin
                 left <= 33;
@@ -50,7 +51,7 @@ endmodule
 module top #(
     parameter integer START_US = 200000
 ) (
-    input wire clk, pad_t12, pad_d6,
+    input wire clk, pad_t12, pad_d6, bridge_h10,
     output wire pad_p14, pad_j13, pad_k16,
     output wire pclk,
     output reg s0, s1, s2,
@@ -69,7 +70,7 @@ module top #(
     wire busy, clock_high, done;
     wire [31:0] rx;
     wire [31:0] tx = {8'hA5, token, 8'h5A ^ token[15:8] ^ token[7:0]};
-    portlink link (.clk(clk), .d6(pad_d6), .start(prev != polls[0]), .tx(tx),
+    portlink link (.clk(clk), .d1(bridge_h10), .start(prev != polls[0]), .tx(tx),
                    .busy(busy), .clock_high(clock_high), .rx(rx), .done(done));
     assign pad_p14 = latch_pad | busy;
     assign pad_j13 = busy ? clock_high : clock_pad;

@@ -65,3 +65,5 @@ set_instance_assignment -name OUTPUT_TERMINATION "SERIES 50 OHM WITHOUT CALIBRAT
 set_location_assignment PIN_T12 -to pad_t12
 set_location_assignment PIN_D6 -to pad_d6
 set_instance_assignment -name WEAK_PULL_UP_RESISTOR ON -to pad_d6
+set_location_assignment PIN_H10 -to bridge_h10
+set_instance_assignment -name WEAK_PULL_UP_RESISTOR ON -to bridge_h10
