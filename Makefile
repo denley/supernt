@@ -624,6 +624,19 @@ sim-portlink: build/portlink/screen.hex build/hwtest/font.hex
 	  quartus/portlink/portlink_top.sv quartus/common/pad_poll.sv quartus/common/textmode.sv quartus/hwtest/sim/models.v
 	cd build/sim && vvp -n portlink.vvp
 
+# Slow controller outputs for a DC multimeter.
+quartus/portmeter/portmeter.rbf: build/portmeter/screen.hex build/hwtest/font.hex
+build/portmeter/screen.hex: quartus/portmeter/screen.txt tools/mkscreen.py
+	mkdir -p build/portmeter
+	python3 -I tools/mkscreen.py $< $@
+
+.PHONY: sim-portmeter
+sim-portmeter: build/portmeter/screen.hex build/hwtest/font.hex
+	mkdir -p build/sim
+	iverilog -g2012 -s tb -o build/sim/portmeter.vvp quartus/portmeter/sim/tb.sv \
+	  quartus/portmeter/portmeter_top.sv quartus/common/textmode.sv quartus/hwtest/sim/models.v
+	cd build/sim && vvp -n portmeter.vvp
+
 # Controller port 2 spare input scan (notes/portlink.md).
 quartus/d1scan/d1scan.rbf: build/d1scan/screen.hex build/hwtest/font.hex
 build/d1scan/screen.hex: quartus/d1scan/screen.txt tools/mkscreen.py

@@ -1,0 +1,20 @@
+
+    [y]SUPER NT    /    CONTROLLER PORT DC TEST
+
+    [c]PORT 2       [w]DC volts, black probe on pin 7 (GND)
+
+    Red probe                     FPGA output
+
+    Pin 2    CLOCK                [g]{?0:HIGH}[y]{?1:LOW}
+
+    Pin 3    LATCH                [g]{?2:HIGH}[y]{?3:LOW}
+
+    Seconds left in this phase    {0.1}
+
+    Each phase lasts 8 seconds and repeats automatically.
+    Read the meter after it settles. The labels show logic, not volts.
+
+    [y]Turn power off and unplug the extension before moving probes.
+    [w]Use one signal at a time. Leave the bridge disconnected.
+
+    Input bits     T12 {1.1}      D6 {2.1}      H10 {3.1}

@@ -1,9 +1,9 @@
 # Port 2 Wi-Fi prototype
 
-There are two independent diagnostics. `d1scan` tests the spare controller
-input using just a resistor and extension. `portlink` tests a Pico Wi-Fi round
-trip on D1 and shows both controllers on the TV. Neither diagnostic runs
-games or writes saves. Neither requires opening the console.
+`d1scan` tests the spare controller input with a resistor. `portlink` tests a
+Pico Wi-Fi round trip on D1 and shows both controllers on the TV. The optional
+`portmeter` diagnostic holds the outputs steady for a DC meter. These tests
+run without opening the console and do not run games or write saves.
 
 ## Test the spare wire first (D1)
 
@@ -161,9 +161,10 @@ into port 2, turn on and read the meter. Power off and unplug before moving
 leads. **Stop if the reading is outside +4.5 to +5.5 V** or if the leads cannot
 be secured.
 
-**20 Dec 2026, port 2.** Measured +4.98 V DC from pin 1 to pin 7. This
-establishes the nominal 5 V supply. The available current, CLOCK and LATCH
-levels, and D1 input thresholds remain unknown.
+**20 Dec 2026, port 2.** Measured +4.98 V DC from pin 1 to pin 7 and
++4.52 V DC from CLOCK (pin 2) to pin 7 both before and during the D1 scan.
+Use a 5 V-capable interface. The available current, loaded signal levels
+and D1 input thresholds remain unknown.
 
 For an estimate of the idle CLOCK voltage, power down and disconnect the
 extension. Secure the red voltage lead to contact 2 instead of 1 and leave
@@ -179,6 +180,17 @@ the guaranteed high input requires at least 0.7 × the local supply, about
 3.49 V at 4.98 V. Verify signal levels and power-off behaviour before
 connecting an adapter. The isolator can actively drive D1 high even with
 the Pico side unpowered.
+
+### Optional DC troubleshooting
+
+If signal levels need debugging, `make sim-portmeter` tests the sequence and
+`make out/q-portmeter.cor` builds a standalone diagnostic using the same
+controller pin assignments as portlink. With the bridge disconnected, measure
+one signal per run on the extension, using the precautions above. Leave black
+on 7 and secure red on 2 (CLOCK) or 3 (LATCH) before connecting power.
+The display shows the FPGA drive state, not a voltage measurement. The cycle
+repeats in eight-second phases (idle, LATCH high, idle, CLOCK low). This
+test does not measure pulse timing or establish the safe D1 drive voltage.
 
 ## Console test
 
