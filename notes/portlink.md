@@ -7,10 +7,25 @@ games or writes saves. Neither requires opening the console.
 
 ## Test the spare wire first (D1)
 
-**No Pico, console modification or cut cable needed for this test.** If D1
-works, we can leave player 2 on D0 and try the Pico on D1 instead of using
-the 157 switch below. The existing portlink core still reads D0. A D1 result
-would need a new build and a separate electrical check before connecting a Pico.
+**Console result, 20 Dec 2026.** Port 2 contact 5 returned LATCH on FPGA
+input **H10**. The test used slot 22 and an insulated lead measuring 1.39 kΩ
+between the sockets. The sockets went directly onto the port pins because
+the extension had no continuity on contact 5.
+
+| Port 2 connection | D6 (D0) | H10 (D1) | Other matches |
+|---|---|---|---|
+| Empty | 1 | 1 | None |
+| LATCH to D0 (3–4) | A MATCH | 1 | None |
+| LATCH to D1 (3–5) | 1 | A MATCH | None |
+
+Both inputs followed LATCH without inversion. Repeat the empty-port run to
+check that H10 returns to 1 and the match disappears. The Quartus pin report
+maps `cand[4]` to H10 (bank 7A) and `cand[6]` to D6 (bank 8A).
+
+This gives us a way to leave player 2 on D0 and try the Pico on D1 without
+the 157 switch. The current `portlink` core still reads the bridge on D0.
+Check the external signal levels and build an H10 version before connecting
+a Pico. The loopback only tested the console's own LATCH signal.
 
 The [SNES connector](https://snes.nesdev.org/wiki/Controller_connector) calls
 contact 4 D0 and contact 5 D1. They are the two contacts nearest the divider.

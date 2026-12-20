@@ -15,9 +15,9 @@ evidence), **[likely]** (clean decode, one line of evidence), **[guess]**.
   DOWN UP START SELECT Y B), `0x2001_0000` bits 3–0 = buttons 11–8 (R L X A), 1 = pressed**,
   `0x2008_0000` = device type (01 = standard pad) [likely; "Link registers" below]. The SPC
   player's UI loop reads `0x2000`/`0x2001` every ~16 ms (hwtest v3, 22 Oct).
-- **Only one data line is read.** No other pin in spc.cor behaves like a pad input. Port 2
-  data is on D6, a pin spc.cor leaves unconfigured (found on the console, "Port 2" below); the
-  D1 lines and IOBit are unknown.
+- **Only one data line is read.** No other pin in spc.cor behaves like a pad input. On port 2, the pad scan found D0 on D6
+  and the [resistor loopback](portlink.md#test-the-spare-wire-first-d1) found D1 on H10.
+  Port 1 D1 and both IOBit pins remain unknown.
 - **Roles**, from a cycle model of the decoded logic (no assumed fixes any more, see
   Derivation):
   - P14 = LATCH;
@@ -34,7 +34,8 @@ evidence), **[likely]** (clean decode, one line of evidence), **[guess]**.
 | J13 | 7A (HMC bypass `IOINTDQSBDOUT.4`) | push-pull output, `V2P5_50OHM` | CLOCK (one of the ports) | output from the poller [confirmed], clock role [likely, model] |
 | K16 | 7A (HMC bypass `IOINTDQDOUT.64`) | push-pull output, `V2P5_50OHM` | CLOCK (the other port) | same as J13 |
 | D6 | 8A | not used by spc.cor | port 2 DATA (D0), line low = pressed | [confirmed] (snes_load v3 scan, player 2 works) |
-| D1 ×2, IOBit ×2 | ? | not used by spc.cor | – | unknown |
+| H10 | 7A | not used by spc.cor | port 2 DATA (D1), non-inverted LATCH loopback | [likely] (d1scan, 20 Dec 2026) |
+| Port 1 D1, IOBit ×2 | ? | not used by spc.cor | – | unknown |
 
 "Confirmed" for J13/K16 as poller outputs: they are driven combinationally from
 `LAB.029.011.8` (= `029.011.5.FFT0 & 029.011.1.FFB1`), which is inside the same register
@@ -264,7 +265,7 @@ the core reads D6 directly (`pad_poll.sv`, weak pull-up as in the scan); the sca
 
 ## Open questions
 
-- The D1 lines and IOBit of both ports (not needed for standard pads).
+- Port 1 D1 and IOBit of both ports (not needed for standard pads).
 - Whether the board's latch/clock drivers invert (Q1–Q7 near J5/J6). The decoded waveform
   is already SNES-shaped (latch high pulse, clock idle high), so non-inverting is likely.
 - Whether the stock core really drops buttons 0–4 (the stage-29 clear above; hwtest v4's
