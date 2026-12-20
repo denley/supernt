@@ -128,11 +128,16 @@ supply level. Removing the switch leaves that electrical question open.
 
 | Contact | Function in v2 |
 |---|---|
-| 1 and 7 | Pass power and ground to the controller. Share ground with the USB-powered Pico. |
+| 1 and 7 | Pass power and ground to the controller. Keep both on the console side of an isolated adapter. |
 | 2 and 3 | Pass CLOCK and LATCH to the controller. Translate them to Pico GP2 and GP3. |
 | 4 | Pass player 2 data straight through to D6. |
 | 5 | Reserve the console side for the bridge return from GP4 via a suitable interface to H10. Isolate the controller side. |
 | 6 | Unused by the bridge. |
+
+For galvanic isolation use separate supplies and grounds on the two sides.
+A standalone power bank can power the Pico during testing. A grounded USB
+connection or shared test instrument can bypass the isolation barrier.
+Only a non-isolated translator needs a shared signal ground.
 
 Use a console plug with a verified contact 5. The existing five-wire extension
 can supply a controller socket, but its console plug cannot carry D1 as wired.
@@ -154,8 +159,26 @@ test leads to contacts 7 (black COM) and 1 (red V) at the controller end.
 Use DC volts. Make sure adjacent contacts cannot be bridged. Plug the extension
 into port 2, turn on and read the meter. Power off and unplug before moving
 leads. **Stop if the reading is outside +4.5 to +5.5 V** or if the leads cannot
-be secured. The connector voltage is unverified on this console. FPGA bank
-settings are internal to the Super Nt and do not tell us the cable voltage.
+be secured.
+
+**20 Dec 2026, port 2.** Measured +4.98 V DC from pin 1 to pin 7. This
+establishes the nominal 5 V supply. The available current, CLOCK and LATCH
+levels, and D1 input thresholds remain unknown.
+
+For an estimate of the idle CLOCK voltage, power down and disconnect the
+extension. Secure the red voltage lead to contact 2 instead of 1 and leave
+black on 7. Reconnect and run `d1scan` with the meter in DC volts. In
+`quartus/common/pad_poll.sv` the FPGA drives CLOCK high except for 33 low
+pulses of about 0.605 µs per 16.173 ms poll (99.88% high). The reading
+approximates the idle level at the connector. It cannot establish pulse
+shape or polarity. LATCH is high for just 8.3 µs per poll at the FPGA, so
+a DC reading cannot establish its high level.
+
+For the proposed [ADuM1201](https://www.analog.com/media/en/technical-documentation/data-sheets/ADuM1200_1201.pdf),
+the guaranteed high input requires at least 0.7 × the local supply, about
+3.49 V at 4.98 V. Verify signal levels and power-off behaviour before
+connecting an adapter. The isolator can actively drive D1 high even with
+the Pico side unpowered.
 
 ## Console test
 
