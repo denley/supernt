@@ -263,7 +263,11 @@ module tb;
     reg [8*32-1:0] name;
     initial fi = $test$plusargs("noframes") ? 0 : $fopen("i2s.txt", "w");
     always @(posedge clk) begin
-        if (s0 && !pvs) begin
+        // Keep the five-frame timeout even when skipping video and audio output.
+        if (noframes && s0 && !pvs) begin
+            frame = frame + 1;
+            if (frame == 5) $fatal(1, "timeout waiting for link checks");
+        end else if (s0 && !pvs) begin
             if (frame > 0) $fclose(f);
             frame = frame + 1;
             if (frame == 5) begin
@@ -282,7 +286,7 @@ module tb;
             f = $fopen(name, "w");
             $fwrite(f, "P3\n1280 720\n255\n");
         end
-        if (s1 && frame > 0) $fwrite(f, "%0d %0d %0d\n", ch1, ch2, ch3);
+        if (!noframes && s1 && frame > 0) $fwrite(f, "%0d %0d %0d\n", ch1, ch2, ch3);
         pvs = s0;
     end
     always @(posedge ab) if (fi) begin

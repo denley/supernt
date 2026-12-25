@@ -197,10 +197,21 @@ HWTEST_SIM_SRC = quartus/hwtest/sim/tb.sv quartus/hwtest/sim/models.v quartus/hw
   quartus/common/gfx_render.sv $(PLL_RECONFIG_IP)/altera_pll_reconfig_top.v \
   $(PLL_RECONFIG_IP)/altera_pll_reconfig_core.v $(PLL_RECONFIG_IP)/altera_pll_reconfig_mif_reader.v \
   $(QUARTUS_ROOT)/libraries/megafunctions/altera_std_synchronizer.v
-sim-hwtest: build/hwtest/screen.hex build/hwtest/font.hex build/hwtest/sine.hex
+# Use sim-hwtest-link for the default link scenario during edits. Set
+# LINK_ARGS='+cand0 +noh16' etc. for a specific fallback. Run sim-hwtest for all checks.
+.PHONY: sim-hwtest-link
+sim-hwtest-link sim-hwtest: build/hwtest/screen.hex build/hwtest/font.hex build/hwtest/sine.hex build/sim/hwtest.vvp
+
+build/sim/hwtest.vvp: $(HWTEST_SIM_SRC) Makefile
 	mkdir -p build/sim
-	iverilog -g2012 -o build/sim/hwtest.vvp -s tb $(HWTEST_SIM_SRC) 2> build/sim/hwtest-iverilog.log \
-	  || { grep -v warning build/sim/hwtest-iverilog.log; exit 1; }
+	iverilog -g2012 -o $@ -s tb $(HWTEST_SIM_SRC) 2> build/sim/hwtest-iverilog.log \
+	  || { rm -f $@; grep -v warning build/sim/hwtest-iverilog.log; exit 1; }
+
+sim-hwtest-link:
+	cd build/sim && vvp -n hwtest.vvp +noframes $(LINK_ARGS) > hwtest-link.log
+	grep '^LINK PASS' build/sim/hwtest-link.log
+
+sim-hwtest:
 	rm -f build/sim/hwtest-*.png
 	cd build/sim && vvp -n hwtest.vvp > hwtest.log && grep -v '^log ' hwtest.log | tail -30
 	grep -q '^LINK PASS' build/sim/hwtest.log
