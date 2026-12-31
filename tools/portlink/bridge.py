@@ -4,7 +4,6 @@ import rp2
 import socket
 import time
 from machine import Pin
-from config import SSID, PASSWORD, HOMEBOX
 
 
 @rp2.asm_pio(out_init=rp2.PIO.OUT_LOW, out_shiftdir=rp2.PIO.SHIFT_LEFT,
@@ -32,6 +31,8 @@ def wire():
 
 
 def serve(sm, bench=None):
+    from config import SSID, PASSWORD, HOMEBOX
+
     wlan = network.WLAN(network.STA_IF)
     wlan.active(True)
     wlan.connect(SSID, PASSWORD)

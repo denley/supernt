@@ -108,10 +108,22 @@ you, physical pins count down the left edge starting at 1.
    It reboots. Install
    [mpremote](https://docs.micropython.org/en/latest/reference/mpremote.html)
    on the connected computer.
-2. In `tools/portlink/`, create the gitignored `config.py` locally with three
+2. From `tools/portlink/` on the connected computer, run the USB-only test first.
+   This works for either D0 or D1. It uses the same two PIO programs as the
+   Wi-Fi bench test, with no credentials or scripts installed on the Pico.
+
+   ```sh
+   mpremote mount . exec 'import bench; bench.selftest()'
+   ```
+
+   Expect `PASS 20/20 Pico loopback frames in both directions`. This checks
+   the three jumpers and PIO timing, including the clock pulse widths. It
+   does not exercise the isolators, buffer, network or console. If it fails,
+   unplug USB before checking the indicated pair and rerun after reconnecting.
+3. For Wi-Fi, in `tools/portlink/`, create the gitignored `config.py` locally with three
    string assignments, `SSID`, `PASSWORD` and `HOMEBOX` (the IPv4 address homebox
    uses on the LAN). Use 2.4 GHz Wi-Fi with LAN access. Keep credentials off Git.
-3. From that directory, copy the files and run the temporary bench program.
+4. From that directory, copy the files and run the temporary bench program.
    It emulates the console with a second PIO state machine. It prints the Pico
    address over USB once connected. Leave it running.
 
@@ -120,11 +132,11 @@ you, physical pins count down the left edge starting at 1.
    mpremote run bench.py
    ```
 
-4. On homebox, from the repo root, run `python3 tools/portlink/ping.py PICO_IP`
+5. On homebox, from the repo root, run `python3 tools/portlink/ping.py PICO_IP`
    with that address. Look for 20/20 verified round trips. The test uses UDP
    port 4242 on the Pico, accepts the configured source IP and handles only test
    words. Keep it on the LAN. No service or open listening port on homebox.
-5. Stop the test with Ctrl-C. Unplug USB and **remove all three jumpers**.
+6. Stop the test with Ctrl-C. Unplug USB and **remove all three jumpers**.
    Never run the bench emulator with the console connected.
 
 ## D1 adapter plan for v2
