@@ -1,5 +1,10 @@
 # Port 2 Wi-Fi prototype
 
+**1 Jan 2027.** The Pico-only bench passed. The first console prototype will
+use the existing five-wire plug and return data on D0 in place of player 2.
+The v2 core and wiring guide below still target D1 for eventual two-player
+support. Adapt the core and wiring for D0 before testing with the console.
+
 `d1scan` tests the spare controller input with a resistor. `portlink` tests a
 Pico Wi-Fi round trip on D1 and shows both controllers on the TV. The optional
 `portmeter` diagnostic holds the outputs steady for a DC meter. These tests
@@ -82,6 +87,14 @@ not count as loopbacks. `make sim-d1scan` exercises these cases.
 
 ## Pico purchase and bench test
 
+**Bench result, 1 Jan 2027.** Pico 2 WH running MicroPython 1.30.0. All three
+jumper pairs checked out in both directions. The PIO loopback passed 20/20
+frames and homebox verified 20/20 Wi-Fi round trips (55.4 ms mean, including
+the emulated console polls). No adapter or console was connected. The test
+used a temporary host mount and left no credentials or test code on the Pico.
+Use an explicit soft reset before each mount to clear old imports and avoid
+PIO allocation errors on repeat runs.
+
 - [Pico 2 WH](https://core-electronics.com.au/raspberry-pi-pico-2-wh-with-headers.html)
   (RP2350, Wi-Fi, factory-fitted headers) or an existing Pico WH (RP2040).
   Use a Micro-USB **data** cable and three
@@ -113,7 +126,7 @@ you, physical pins count down the left edge starting at 1.
    Wi-Fi bench test, with no credentials or scripts installed on the Pico.
 
    ```sh
-   mpremote mount . exec 'import bench; bench.selftest()'
+   mpremote soft-reset mount . exec 'import bench; bench.selftest()'
    ```
 
    Expect `PASS 20/20 Pico loopback frames in both directions`. This checks
@@ -123,13 +136,12 @@ you, physical pins count down the left edge starting at 1.
 3. For Wi-Fi, in `tools/portlink/`, create the gitignored `config.py` locally with three
    string assignments, `SSID`, `PASSWORD` and `HOMEBOX` (the IPv4 address homebox
    uses on the LAN). Use 2.4 GHz Wi-Fi with LAN access. Keep credentials off Git.
-4. From that directory, copy the files and run the temporary bench program.
+4. Mount that directory over USB and run the temporary bench program.
    It emulates the console with a second PIO state machine. It prints the Pico
    address over USB once connected. Leave it running.
 
    ```sh
-   mpremote fs cp config.py bridge.py :
-   mpremote run bench.py
+   mpremote soft-reset mount . run bench.py
    ```
 
 5. On homebox, from the repo root, run `python3 tools/portlink/ping.py PICO_IP`
@@ -233,7 +245,8 @@ test does not measure pulse timing or establish the safe D1 drive voltage.
    row. With the bridge absent the valid count should stay zero.
 3. Only proceed once the D1 adapter and signal levels have been verified. With
    the bench jumpers removed and console disconnected, use
-   `mpremote fs cp bridge.py :main.py` then `mpremote reset`. Power off before
+   `mpremote fs cp config.py :config.py + fs cp bridge.py :main.py` then
+   `mpremote reset`. This step stores the Wi-Fi settings on the Pico. Power off before
    attaching the adapter. Power the Pico from USB first and switch the console
    off before removing USB. Repeat the pad test and the homebox ping together.
    Record the meter reading, controller types, valid count and ping results.
