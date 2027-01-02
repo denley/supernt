@@ -167,7 +167,7 @@ earlier attempt had left out, and a 4021 model fed from the decoded P14/J13 wave
   `0x1000_05xx` window); where the posted write goes on the memory side isn't traced. It is not
   a latch or strobe for the pad [likely].
 - Other `0x2xxx` registers for the record: `0x2004` = video-PLL reconfiguration status
-  (`notes/pic-link.md`); `0x2006` bit 3 from `M013.031.6.FFB0` and bit 1 = `0x2004` bit 1;
+  (`notes/pic-link.md`); `0x2006` bit 3 from `M013.031.6.FFB0` and bit 1 from [`025.019.4.FFT0`](spc-55.md#ordinary-read-mux);
   `0x2009` = 8 register bits `021.013.0–9` that hold their value (a writable register read
   back?), not the pad. Not traced further.
 

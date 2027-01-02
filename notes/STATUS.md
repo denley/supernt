@@ -88,6 +88,7 @@ Card" loader, BIOS files are on the card in `/BIOS`).
    The [D1 loopback](portlink.md#test-the-spare-wire-first-d1) confirmed H10
    for later two-player support with a plug wired for contact 5.
    Automatic saving and restoring is the first planned application.
+   The [5.5 SPC core comparison](spc-55.md) found no new SD save path (2 Jan 2027).
 
 ## Console test workflow (keep runs few: each costs Denley a card swap and menu navigation)
 
